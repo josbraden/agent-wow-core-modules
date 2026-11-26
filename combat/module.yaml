@@ -1,0 +1,45 @@
+api_version: 1
+enabled: true
+description: Spells, casting, auto-attack, fight jobs, and corpse runs
+requires: [movement, world]
+compose:
+  file: compose.yaml
+  service: module
+grpc:
+  descriptor_set: module.pb
+rpc:
+  status: /agentwow.combat.v1.Combat/GetStatus
+  spells: /agentwow.combat.v1.Combat/ListSpells
+  cast: /agentwow.combat.v1.Combat/Cast
+  target: /agentwow.combat.v1.Combat/SetTarget
+  attack: /agentwow.combat.v1.Combat/Attack
+  stop_attack: /agentwow.combat.v1.Combat/StopAttack
+  engage: /agentwow.combat.v1.Combat/Engage
+  revive: /agentwow.combat.v1.Combat/Revive
+  job: /agentwow.combat.v1.Combat/GetJob
+  wait: /agentwow.combat.v1.Combat/Wait
+  cancel: /agentwow.combat.v1.Combat/Cancel
+  events: /agentwow.combat.v1.Combat/Events
+packets:
+  SMSG_INITIAL_SPELLS: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_LEARNED_SPELL: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_REMOVED_SPELL: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_SUPERCEDED_SPELL: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_SPELL_COOLDOWN: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_CAST_FAILED: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_SPELL_START: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_SPELL_GO: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_SPELL_FAILURE: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKSTART: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKSTOP: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKSWING_NOTINRANGE: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKSWING_BADFACING: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKSWING_DEADTARGET: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKSWING_CANT_ATTACK: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_ATTACKERSTATEUPDATE: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_LOG_XPGAIN: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_PARTYKILLLOG: /agentwow.combat.v1.Combat/OnPacket
+  MSG_CORPSE_QUERY: /agentwow.combat.v1.Combat/OnPacket
+  SMSG_CORPSE_RECLAIM_DELAY: /agentwow.combat.v1.Combat/OnPacket
+lifecycle:
+  before_logout: /agentwow.combat.v1.Combat/BeforeLogout

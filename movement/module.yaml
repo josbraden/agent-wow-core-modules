@@ -1,0 +1,52 @@
+api_version: 1
+enabled: true
+description: Position authority, locomotion, and acks for server-forced movement
+compose:
+  file: compose.yaml
+  service: module
+grpc:
+  descriptor_set: module.pb
+rpc:
+  state: /agentwow.movement.v1.Movement/GetState
+  move_to: /agentwow.movement.v1.Movement/MoveTo
+  face: /agentwow.movement.v1.Movement/Face
+  stop: /agentwow.movement.v1.Movement/Stop
+  job: /agentwow.movement.v1.Movement/GetJob
+  wait: /agentwow.movement.v1.Movement/Wait
+  cancel: /agentwow.movement.v1.Movement/Cancel
+  events: /agentwow.movement.v1.Movement/Events
+packets:
+  SMSG_LOGIN_VERIFY_WORLD: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_UPDATE_OBJECT: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_COMPRESSED_UPDATE_OBJECT: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_TRANSFER_PENDING: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_TRANSFER_ABORTED: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_NEW_WORLD: /agentwow.movement.v1.Movement/OnPacket
+  MSG_MOVE_TELEPORT_ACK: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_WALK_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_RUN_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_RUN_BACK_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_SWIM_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_SWIM_BACK_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_TURN_RATE_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_FLIGHT_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_FLIGHT_BACK_SPEED_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_PITCH_RATE_CHANGE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_MOVE_ROOT: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_FORCE_MOVE_UNROOT: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_WATER_WALK: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_LAND_WALK: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_SET_HOVER: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_UNSET_HOVER: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_FEATHER_FALL: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_NORMAL_FALL: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_SET_CAN_FLY: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_UNSET_CAN_FLY: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_GRAVITY_DISABLE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_GRAVITY_ENABLE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_SET_COLLISION_HGT: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MOVE_KNOCK_BACK: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_CLIENT_CONTROL_UPDATE: /agentwow.movement.v1.Movement/OnPacket
+  SMSG_MULTIPLE_MOVES: /agentwow.movement.v1.Movement/OnPacket
+lifecycle:
+  before_logout: /agentwow.movement.v1.Movement/BeforeLogout

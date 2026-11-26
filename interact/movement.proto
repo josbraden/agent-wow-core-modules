@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package agentwow.movement.v1;
+
+import "api/module/v1/session.proto";
+import "google/protobuf/empty.proto";
+import "kit.proto";
+
+// MovementState is the character's movement state. The WoW client is
+// authoritative for its own position, so this module is the source of truth.
+message MovementState {
+  uint64 guid = 1;
+  uint32 map = 2;
+  float x = 3;
+  float y = 4;
+  float z = 5;
+  float orientation = 6;
+  // idle, moving, unknown, loading, dead, no_control, rooted, stunned, or flight.
+  string phase = 7;
+  bool moving = 8;
+  bool rooted = 9;
+  bool controlled = 10;
+  bool ready = 11;
+  float run_speed = 12;
+  float walk_speed = 13;
+  uint32 flags = 14;
+  // Increments whenever the server relocates the character.
+  uint32 epoch = 15;
+  float remaining = 16;
+  agentwow.kit.v1.Point destination = 17;
+  agentwow.kit.v1.Job job = 18;
+}
+
+message MoveRequest {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  // Waypoints in order; when set, x, y, and z are ignored.
+  repeated agentwow.kit.v1.Point path = 4;
+  // Stop this many yards short of the final point (0-100).
+  float within = 5;
+  bool walk = 6;
+  // Default: twice the estimated travel time plus 5 s; at most 15 minutes.
+  uint32 timeout_ms = 7;
+}
+
+message FaceRequest {
+  // Face this point when set; otherwise face orientation (radians).
+  agentwow.kit.v1.Point point = 1;
+  float orientation = 2;
+}
+
+service Movement {
+  rpc GetState(google.protobuf.Empty) returns (MovementState);
+  rpc MoveTo(MoveRequest) returns (agentwow.kit.v1.Job);
+  rpc Face(FaceRequest) returns (MovementState);
+  rpc Stop(google.protobuf.Empty) returns (MovementState);
+  rpc GetJob(agentwow.kit.v1.JobRequest) returns (agentwow.kit.v1.Job);
+  rpc Wait(agentwow.kit.v1.WaitRequest) returns (agentwow.kit.v1.Job);
+  rpc Cancel(agentwow.kit.v1.JobRequest) returns (agentwow.kit.v1.Job);
+  rpc Events(agentwow.kit.v1.EventsRequest) returns (agentwow.kit.v1.EventsResponse);
+  rpc OnPacket(agentwow.module.v1.WorldPacket) returns (google.protobuf.Empty);
+  rpc BeforeLogout(google.protobuf.Empty) returns (google.protobuf.Empty);
+}

@@ -1,0 +1,43 @@
+api_version: 1
+enabled: true
+description: World model of nearby objects, names, hostility, inventory, and character stats
+requires: [movement]
+compose:
+  file: compose.yaml
+  service: module
+grpc:
+  descriptor_set: module.pb
+rpc:
+  self: /agentwow.world.v1.World/GetSelf
+  nearby: /agentwow.world.v1.World/Nearby
+  object: /agentwow.world.v1.World/GetObject
+  inventory: /agentwow.world.v1.World/GetInventory
+  item_info: /agentwow.world.v1.World/ItemInfo
+  events: /agentwow.world.v1.World/Events
+packets:
+  SMSG_LOGIN_VERIFY_WORLD: /agentwow.world.v1.World/OnPacket
+  SMSG_NEW_WORLD: /agentwow.world.v1.World/OnPacket
+  SMSG_UPDATE_OBJECT: /agentwow.world.v1.World/OnPacket
+  SMSG_COMPRESSED_UPDATE_OBJECT: /agentwow.world.v1.World/OnPacket
+  SMSG_DESTROY_OBJECT: /agentwow.world.v1.World/OnPacket
+  SMSG_MONSTER_MOVE: /agentwow.world.v1.World/OnPacket
+  SMSG_NAME_QUERY_RESPONSE: /agentwow.world.v1.World/OnPacket
+  SMSG_CREATURE_QUERY_RESPONSE: /agentwow.world.v1.World/OnPacket
+  SMSG_GAMEOBJECT_QUERY_RESPONSE: /agentwow.world.v1.World/OnPacket
+  SMSG_ITEM_QUERY_SINGLE_RESPONSE: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_FORWARD: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_BACKWARD: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_STOP: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_STRAFE_LEFT: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_STRAFE_RIGHT: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_STOP_STRAFE: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_JUMP: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_TURN_LEFT: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_TURN_RIGHT: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_STOP_TURN: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_SET_FACING: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_HEARTBEAT: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_FALL_LAND: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_START_SWIM: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_STOP_SWIM: /agentwow.world.v1.World/OnPacket
+  MSG_MOVE_TELEPORT: /agentwow.world.v1.World/OnPacket

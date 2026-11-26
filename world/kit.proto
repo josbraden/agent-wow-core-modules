@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package agentwow.kit.v1;
+
+// Shared job and event contract. Every core module carries an identical copy
+// (scripts/sync.sh keeps them in step).
+
+// JobRequest selects a job; an empty id means the running job, else the latest.
+message JobRequest {
+  string id = 1;
+}
+
+// WaitRequest blocks until the job ends or the timeout passes.
+message WaitRequest {
+  string id = 1;
+  // Default 10000, capped at 25000 to stay inside agent-wow's 30 s call limit.
+  uint32 timeout_ms = 2;
+}
+
+message Job {
+  string id = 1;
+  string kind = 2;
+  // running, succeeded, failed, or canceled.
+  string state = 3;
+  string detail = 4;
+  string error = 5;
+  uint64 started_unix_ms = 6;
+  uint64 ended_unix_ms = 7;
+  map<string, string> result = 8;
+}
+
+// EventsRequest returns events whose seq is greater than since.
+message EventsRequest {
+  uint64 since = 1;
+  // Default 100, capped at 200.
+  uint32 limit = 2;
+}
+
+message Event {
+  uint64 seq = 1;
+  uint64 time_unix_ms = 2;
+  string type = 3;
+  string text = 4;
+  map<string, string> data = 5;
+}
+
+message EventsResponse {
+  repeated Event events = 1;
+  // Pass back as since on the next call.
+  uint64 next = 2;
+  // Events after since that were evicted before this call.
+  uint64 dropped = 3;
+}
+
+message Point {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}

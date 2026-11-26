@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package agentwow.world.v1;
+
+import "api/module/v1/session.proto";
+import "google/protobuf/empty.proto";
+import "kit.proto";
+
+message QuestLogEntry {
+  uint32 quest_id = 1;
+  bool complete = 2;
+  bool failed = 3;
+  // Objective counters in quest objective order.
+  repeated uint32 counts = 4;
+}
+
+// Self is the character's own state; position comes from the movement module.
+message Self {
+  uint64 guid = 1;
+  string name = 2;
+  uint32 level = 3;
+  string race = 4;
+  string class = 5;
+  string gender = 6;
+  uint32 health = 7;
+  uint32 max_health = 8;
+  // mana, rage, focus, energy, or runic_power; rage and runic power in display units.
+  string power_type = 9;
+  uint32 power = 10;
+  uint32 max_power = 11;
+  uint32 xp = 12;
+  uint32 next_level_xp = 13;
+  // Copper: 100 copper = 1 silver, 100 silver = 1 gold.
+  uint32 money = 14;
+  uint32 map = 15;
+  float x = 16;
+  float y = 17;
+  float z = 18;
+  float orientation = 19;
+  bool in_combat = 20;
+  bool dead = 21;
+  bool ghost = 22;
+  uint64 target = 23;
+  uint32 talent_points = 24;
+  repeated QuestLogEntry quests = 25;
+  string movement_phase = 26;
+  uint32 faction = 27;
+}
+
+message Entity {
+  uint64 guid = 1;
+  // player, creature, pet, gameobject, corpse, or dynamic.
+  string kind = 2;
+  uint32 entry = 3;
+  string name = 4;
+  string title = 5;
+  uint32 level = 6;
+  uint32 health = 7;
+  uint32 max_health = 8;
+  float x = 9;
+  float y = 10;
+  float z = 11;
+  float orientation = 12;
+  float distance = 13;
+  // hostile, neutral, friendly, or unknown, from faction templates.
+  string reaction = 14;
+  bool dead = 15;
+  bool lootable = 16;
+  bool tapped_by_other = 17;
+  // Heuristic: a living, untapped, non-friendly creature that can be targeted.
+  bool attackable = 18;
+  bool in_combat = 19;
+  uint64 target = 20;
+  bool targeting_me = 21;
+  // NPC services such as vendor, quest_giver, trainer, repair, flight_master.
+  repeated string roles = 22;
+  string creature_type = 23;
+  string rank = 24;
+  // Game object type such as chest, door, goober, or quest_giver.
+  string object_type = 25;
+  bool moving = 26;
+  float combat_reach = 27;
+  uint32 faction = 28;
+  string race = 29;
+  string class = 30;
+}
+
+message NearbyRequest {
+  // Yards; default 50, at most 500.
+  float radius = 1;
+  // any (default), unit, player, creature, pet, gameobject, corpse, or dynamic.
+  string kind = 2;
+  // Case-insensitive name substring.
+  string name = 3;
+  uint32 entry = 4;
+  bool alive = 5;
+  bool hostile = 6;
+  bool attackable = 7;
+  bool lootable = 8;
+  string role = 9;
+  // Default 25, at most 200.
+  uint32 limit = 10;
+}
+
+message NearbyResponse {
+  repeated Entity entities = 1;
+  // Matches before the limit was applied.
+  uint32 total = 2;
+  float x = 3;
+  float y = 4;
+  float z = 5;
+}
+
+message ObjectRequest {
+  uint64 guid = 1;
+}
+
+message Item {
+  uint64 guid = 1;
+  uint32 entry = 2;
+  string name = 3;
+  // poor, common, uncommon, rare, epic, legendary, artifact, or heirloom.
+  string quality = 4;
+  uint32 count = 5;
+  // 255 for the backpack and equipped items, otherwise the bag's slot (19-22).
+  uint32 bag = 6;
+  uint32 slot = 7;
+  bool equipped = 8;
+  uint32 durability = 9;
+  uint32 max_durability = 10;
+  // Copper per item.
+  uint32 sell_price = 11;
+  uint32 item_class = 12;
+  uint32 inventory_type = 13;
+}
+
+message Inventory {
+  repeated Item items = 1;
+  uint32 free_slots = 2;
+  uint32 total_slots = 3;
+  uint32 money = 4;
+}
+
+message ItemInfoRequest {
+  repeated uint32 entries = 1;
+}
+
+message ItemInfoResponse {
+  repeated Item items = 1;
+  // Entries being looked up; ask again shortly.
+  repeated uint32 pending = 2;
+}
+
+service World {
+  rpc GetSelf(google.protobuf.Empty) returns (Self);
+  rpc Nearby(NearbyRequest) returns (NearbyResponse);
+  rpc GetObject(ObjectRequest) returns (Entity);
+  rpc GetInventory(google.protobuf.Empty) returns (Inventory);
+  rpc ItemInfo(ItemInfoRequest) returns (ItemInfoResponse);
+  rpc Events(agentwow.kit.v1.EventsRequest) returns (agentwow.kit.v1.EventsResponse);
+  rpc OnPacket(agentwow.module.v1.WorldPacket) returns (google.protobuf.Empty);
+}

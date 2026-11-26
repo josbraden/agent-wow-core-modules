@@ -1,0 +1,54 @@
+api_version: 1
+enabled: true
+description: Looting, NPC dialogs, quest accept and turn-in, vendors, and game objects
+requires: [movement, world]
+compose:
+  file: compose.yaml
+  service: module
+grpc:
+  descriptor_set: module.pb
+rpc:
+  loot: /agentwow.interact.v1.Interact/Loot
+  talk: /agentwow.interact.v1.Interact/Talk
+  dialog: /agentwow.interact.v1.Interact/GetDialog
+  select: /agentwow.interact.v1.Interact/Select
+  accept_quest: /agentwow.interact.v1.Interact/AcceptQuest
+  turn_in: /agentwow.interact.v1.Interact/TurnIn
+  quest_givers: /agentwow.interact.v1.Interact/QuestGivers
+  quest_log: /agentwow.interact.v1.Interact/QuestLog
+  vendor: /agentwow.interact.v1.Interact/Vendor
+  sell: /agentwow.interact.v1.Interact/Sell
+  buy: /agentwow.interact.v1.Interact/Buy
+  repair: /agentwow.interact.v1.Interact/Repair
+  use: /agentwow.interact.v1.Interact/Use
+  job: /agentwow.interact.v1.Interact/GetJob
+  wait: /agentwow.interact.v1.Interact/Wait
+  cancel: /agentwow.interact.v1.Interact/Cancel
+  events: /agentwow.interact.v1.Interact/Events
+packets:
+  SMSG_GOSSIP_MESSAGE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_GOSSIP_COMPLETE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_QUEST_LIST: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_QUEST_DETAILS: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_REQUEST_ITEMS: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_OFFER_REWARD: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_QUEST_COMPLETE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_QUEST_INVALID: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_QUEST_FAILED: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTUPDATE_ADD_KILL: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTUPDATE_ADD_ITEM: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTUPDATE_COMPLETE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTUPDATE_FAILED: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_STATUS: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_QUESTGIVER_STATUS_MULTIPLE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_LIST_INVENTORY: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_LOOT_RESPONSE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_LOOT_REMOVED: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_LOOT_MONEY_NOTIFY: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_LOOT_CLEAR_MONEY: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_LOOT_RELEASE_RESPONSE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_ITEM_PUSH_RESULT: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_INVENTORY_CHANGE_FAILURE: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_SELL_ITEM: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_BUY_FAILED: /agentwow.interact.v1.Interact/OnPacket
+  SMSG_BUY_ITEM: /agentwow.interact.v1.Interact/OnPacket

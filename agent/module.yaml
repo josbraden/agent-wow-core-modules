@@ -1,0 +1,12 @@
+api_version: 1
+enabled: true
+description: One-call situation briefing and merged event feed for LLM agents
+requires: [movement, world, combat, interact]
+compose:
+  file: compose.yaml
+  service: module
+grpc:
+  descriptor_set: module.pb
+rpc:
+  observe: /agentwow.agent.v1.Agent/Observe
+  events: /agentwow.agent.v1.Agent/Events

@@ -1,0 +1,10 @@
+go 1.27.1
+
+use (
+	./shared
+	./movement
+	./world
+	./combat
+	./interact
+	./agent
+)

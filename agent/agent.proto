@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package agentwow.agent.v1;
+
+import "combat.proto";
+import "interact.proto";
+import "kit.proto";
+import "movement.proto";
+import "world.proto";
+
+message ObserveRequest {
+  // Yards to look around; default 40, at most 100.
+  float radius = 1;
+  // Most nearby things to list; default 8, at most 50.
+  uint32 limit = 2;
+  // Cursor from the previous observation; empty starts fresh with recent history.
+  string cursor = 3;
+  // both (default), text, or json.
+  string format = 4;
+  // Skip the quest-marker lookup (interact sends one status query per observation).
+  bool skip_markers = 5;
+}
+
+message NearbyCounts {
+  uint32 total = 1;
+  // Living, attackable, hostile units.
+  uint32 hostile = 2;
+  uint32 lootable = 3;
+  uint32 quest_givers = 4;
+  uint32 players = 5;
+}
+
+message Event {
+  // Module that logged the event.
+  string module = 1;
+  uint64 time_unix_ms = 2;
+  string type = 3;
+  string text = 4;
+  map<string, string> data = 5;
+}
+
+message ModuleJob {
+  string module = 1;
+  agentwow.kit.v1.Job job = 2;
+}
+
+message Observation {
+  // Plain-text briefing, most urgent first.
+  string summary = 1;
+  agentwow.world.v1.Self self = 2;
+  agentwow.movement.v1.MovementState movement = 3;
+  agentwow.combat.v1.CombatStatus combat = 4;
+  // Present while an NPC window is open within 10 yards.
+  agentwow.interact.v1.Dialog dialog = 5;
+  repeated agentwow.interact.v1.QuestLogEntry quests = 6;
+  // Most relevant first: threats, loot, quest givers, hostiles, services, players, objects.
+  repeated agentwow.world.v1.Entity nearby = 7;
+  NearbyCounts counts = 8;
+  // Running jobs and jobs that ended in the last minute.
+  repeated ModuleJob jobs = 9;
+  // Events after the cursor, oldest first.
+  repeated Event events = 10;
+  // Pass back as cursor on the next call.
+  string cursor = 11;
+  // More events are waiting; observe again.
+  bool more = 12;
+  // Sections that could not be read.
+  repeated string errors = 13;
+  uint64 time_unix_ms = 14;
+}
+
+message EventsRequest {
+  string cursor = 1;
+  // Per module; default 100, at most 500.
+  uint32 limit = 2;
+  // Include diagnostics such as bad_packet.
+  bool verbose = 3;
+}
+
+message EventsResponse {
+  repeated Event events = 1;
+  string cursor = 2;
+  bool more = 3;
+  // Events evicted from a module's log before they were read.
+  uint64 dropped = 4;
+}
+
+service Agent {
+  rpc Observe(ObserveRequest) returns (Observation);
+  rpc Events(EventsRequest) returns (EventsResponse);
+}

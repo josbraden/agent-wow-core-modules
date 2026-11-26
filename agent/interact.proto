@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+package agentwow.interact.v1;
+
+import "api/module/v1/session.proto";
+import "google/protobuf/empty.proto";
+import "kit.proto";
+
+message GossipOption {
+  uint32 index = 1;
+  uint32 icon = 2;
+  string text = 3;
+  // Coded options need a code; see select.
+  bool coded = 4;
+  uint32 box_money = 5;
+  string box_text = 6;
+}
+
+message QuestOffer {
+  uint32 quest_id = 1;
+  uint32 icon = 2;
+  int32 level = 3;
+  string title = 4;
+}
+
+message ItemCount {
+  uint32 entry = 1;
+  uint32 count = 2;
+  string name = 3;
+}
+
+message QuestDetails {
+  uint32 quest_id = 1;
+  string title = 2;
+  string details = 3;
+  string objectives = 4;
+  bool auto_accept = 5;
+}
+
+// QuestProgress is the hand-in screen shown before rewards.
+message QuestProgress {
+  uint32 quest_id = 1;
+  string title = 2;
+  string text = 3;
+  bool completable = 4;
+  repeated ItemCount required = 5;
+  uint32 required_money = 6;
+}
+
+message QuestReward {
+  uint32 quest_id = 1;
+  string title = 2;
+  string text = 3;
+  // Pick one of these with reward_index.
+  repeated ItemCount choices = 4;
+  repeated ItemCount rewards = 5;
+  uint32 money = 6;
+  uint32 xp = 7;
+}
+
+message VendorItem {
+  // Vendor slot as the server numbers it (from 1).
+  uint32 slot = 1;
+  uint32 entry = 2;
+  string name = 3;
+  // Copper per purchase.
+  uint32 price = 4;
+  // -1 when unlimited.
+  int32 stock = 5;
+  // Items received per purchase.
+  uint32 stack = 6;
+  uint32 extended_cost = 7;
+}
+
+// Dialog is the NPC window currently open, as the server last described it.
+message Dialog {
+  // none, gossip, quest_list, quest_details, quest_progress, quest_reward, or vendor.
+  string kind = 1;
+  uint64 npc = 2;
+  uint32 menu_id = 3;
+  string greeting = 4;
+  repeated GossipOption options = 5;
+  repeated QuestOffer quests = 6;
+  QuestDetails details = 7;
+  QuestProgress progress = 8;
+  QuestReward reward = 9;
+  repeated VendorItem vendor = 10;
+}
+
+message TargetRequest {
+  uint64 guid = 1;
+}
+
+message SelectRequest {
+  uint32 index = 1;
+  string code = 2;
+}
+
+message QuestAction {
+  // Quest giver: a creature or game object.
+  uint64 npc = 1;
+  uint32 quest_id = 2;
+  // Reward choice for turn_in; by default the choice that sells for the most.
+  optional uint32 reward_index = 3;
+}
+
+message VendorRequest {
+  uint64 npc = 1;
+  // buy: item entry and number of purchases (default 1).
+  uint32 item_id = 2;
+  uint32 count = 3;
+  // sell: item GUIDs from world.inventory, and/or every poor-quality item.
+  repeated uint64 items = 4;
+  bool junk = 5;
+}
+
+message QuestGiver {
+  uint64 guid = 1;
+  // available, reward, incomplete, low_level_available, ... (DIALOG_STATUS_*).
+  string status = 2;
+  string name = 3;
+  float distance = 4;
+  float x = 5;
+  float y = 6;
+  float z = 7;
+}
+
+message QuestGiversResponse {
+  repeated QuestGiver quest_givers = 1;
+}
+
+message QuestLogEntry {
+  uint32 quest_id = 1;
+  string title = 2;
+  string objectives = 3;
+  bool complete = 4;
+  bool failed = 5;
+  repeated uint32 counts = 6;
+}
+
+message QuestLogResponse {
+  repeated QuestLogEntry quests = 1;
+}
+
+service Interact {
+  rpc Loot(TargetRequest) returns (agentwow.kit.v1.Job);
+  rpc Talk(TargetRequest) returns (agentwow.kit.v1.Job);
+  rpc GetDialog(google.protobuf.Empty) returns (Dialog);
+  rpc Select(SelectRequest) returns (Dialog);
+  rpc AcceptQuest(QuestAction) returns (agentwow.kit.v1.Job);
+  rpc TurnIn(QuestAction) returns (agentwow.kit.v1.Job);
+  rpc QuestGivers(google.protobuf.Empty) returns (QuestGiversResponse);
+  rpc QuestLog(google.protobuf.Empty) returns (QuestLogResponse);
+  rpc Vendor(TargetRequest) returns (agentwow.kit.v1.Job);
+  rpc Sell(VendorRequest) returns (agentwow.kit.v1.Job);
+  rpc Buy(VendorRequest) returns (agentwow.kit.v1.Job);
+  rpc Repair(TargetRequest) returns (agentwow.kit.v1.Job);
+  rpc Use(TargetRequest) returns (agentwow.kit.v1.Job);
+  rpc GetJob(agentwow.kit.v1.JobRequest) returns (agentwow.kit.v1.Job);
+  rpc Wait(agentwow.kit.v1.WaitRequest) returns (agentwow.kit.v1.Job);
+  rpc Cancel(agentwow.kit.v1.JobRequest) returns (agentwow.kit.v1.Job);
+  rpc Events(agentwow.kit.v1.EventsRequest) returns (agentwow.kit.v1.EventsResponse);
+  rpc OnPacket(agentwow.module.v1.WorldPacket) returns (google.protobuf.Empty);
+}

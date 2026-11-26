@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package agentwow.combat.v1;
+
+import "api/module/v1/session.proto";
+import "google/protobuf/empty.proto";
+import "kit.proto";
+
+message CombatStatus {
+  bool auto_attacking = 1;
+  uint64 attack_target = 2;
+  uint32 casting_spell = 3;
+  uint32 cast_remaining_ms = 4;
+  uint32 global_cooldown_ms = 5;
+  // Units that attacked the character in the last 10 s.
+  repeated uint64 attackers = 6;
+  uint64 damage_dealt = 7;
+  uint64 damage_taken = 8;
+  uint32 kills = 9;
+  uint32 xp_gained = 10;
+  agentwow.kit.v1.Job job = 11;
+}
+
+message Spell {
+  uint32 id = 1;
+  // First-rank spell ID of the rank chain, for ranked spells.
+  uint32 first_rank = 2;
+  uint32 rank = 3;
+  uint32 cooldown_ms = 4;
+}
+
+message SpellsResponse {
+  repeated Spell spells = 1;
+}
+
+message CastRequest {
+  // Any rank of the spell; the highest known rank is cast.
+  uint32 spell_id = 1;
+  // Unit or game object to target; omit for self-cast and untargeted spells.
+  uint64 target = 2;
+  // Ground target for area spells.
+  agentwow.kit.v1.Point dest = 3;
+  // How long to wait for the server's verdict. Default 2000, at most 20000.
+  uint32 wait_ms = 4;
+}
+
+message CastResult {
+  uint32 spell_id = 1;
+  // succeeded, casting, failed, interrupted, or sent (no verdict yet).
+  string result = 2;
+  // Server reason such as out_of_range, not_ready, no_power, line_of_sight, unit_not_infront.
+  string reason = 3;
+  uint32 cast_time_ms = 4;
+}
+
+message TargetRequest {
+  uint64 guid = 1;
+}
+
+message EngageRequest {
+  uint64 guid = 1;
+  // Spells to cast in priority order whenever ready (any rank).
+  repeated uint32 rotation = 2;
+  // Fight from this many yards; 0 means melee range.
+  float range = 3;
+  // Melee auto-attack; defaults to true when range is at most 8 yards.
+  optional bool auto_attack = 4;
+  // Default 120000, at most 600000.
+  uint32 timeout_ms = 5;
+}
+
+service Combat {
+  rpc GetStatus(google.protobuf.Empty) returns (CombatStatus);
+  rpc ListSpells(google.protobuf.Empty) returns (SpellsResponse);
+  rpc Cast(CastRequest) returns (CastResult);
+  rpc SetTarget(TargetRequest) returns (google.protobuf.Empty);
+  rpc Attack(TargetRequest) returns (google.protobuf.Empty);
+  rpc StopAttack(google.protobuf.Empty) returns (google.protobuf.Empty);
+  rpc Engage(EngageRequest) returns (agentwow.kit.v1.Job);
+  rpc Revive(google.protobuf.Empty) returns (agentwow.kit.v1.Job);
+  rpc GetJob(agentwow.kit.v1.JobRequest) returns (agentwow.kit.v1.Job);
+  rpc Wait(agentwow.kit.v1.WaitRequest) returns (agentwow.kit.v1.Job);
+  rpc Cancel(agentwow.kit.v1.JobRequest) returns (agentwow.kit.v1.Job);
+  rpc Events(agentwow.kit.v1.EventsRequest) returns (agentwow.kit.v1.EventsResponse);
+  rpc OnPacket(agentwow.module.v1.WorldPacket) returns (google.protobuf.Empty);
+  rpc BeforeLogout(google.protobuf.Empty) returns (google.protobuf.Empty);
+}
